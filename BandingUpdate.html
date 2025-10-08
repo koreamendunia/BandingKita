@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BandingKita - Solusi Banding & Lapor Akun WhatsApp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+            color: #1e293b; /* slate-800 */
+        }
+        .hero-bg {
+            background-color: #ffffff;
+            background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 0.75rem;
+            border: 1px solid #e2e8f0; /* slate-200 */
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+        }
+        .btn {
+            font-weight: 600;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        .btn-primary {
+            background-color: #059669; /* emerald-600 */
+            color: #ffffff;
+        }
+        .btn-primary:hover {
+            background-color: #047857; /* emerald-700 */
+        }
+        .btn-secondary {
+            background-color: #e2e8f0; /* slate-200 */
+            color: #1e293b; /* slate-800 */
+        }
+        .btn-secondary:hover {
+            background-color: #cbd5e1; /* slate-300 */
+        }
+        .btn-danger {
+            background-color: #dc2626; /* red-600 */
+            color: #ffffff;
+        }
+        .btn-danger:hover {
+            background-color: #b91c1c; /* red-700 */
+        }
+        .btn-alternative {
+            background-color: #2563eb; /* blue-600 */
+            color: #ffffff;
+        }
+        .btn-alternative:hover {
+            background-color: #1d4ed8; /* blue-700 */
+        }
+        .form-input {
+            width: 100%;
+            border: 1px solid #cbd5e1; /* slate-300 */
+            border-radius: 0.5rem;
+            padding: 0.75rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #059669;
+            box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+        }
+        .generated-text-area {
+            background-color: #f1f5f9; /* slate-100 */
+            border-radius: 0.5rem;
+            padding: 1rem;
+            font-family: monospace;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            min-height: 250px;
+            border: 1px solid #e2e8f0;
+        }
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 5px solid #e2e8f0;
+            border-bottom-color: #059669;
+            border-radius: 50%;
+            display: inline-block;
+            box-sizing: border-box;
+            animation: rotation 1s linear infinite;
+        }
+        @keyframes rotation {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #1e293b;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s, transform 0.3s;
+        }
+        .notification.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        .faq-item .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Header -->
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-50 border-b border-slate-200">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center relative">
+            <a href="#" class="flex items-center gap-2 text-2xl font-bold text-emerald-700">
+                <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 2L3 5V11C3 16.55 6.84 21.74 12 23C17.16 21.74 21 16.55 21 11V5L12 2Z" fill="#34D399"/>
+                    <path d="M12 2L3 5V11C3 16.55 6.84 21.74 12 23C17.16 21.74 21 16.55 21 11V5L12 2Z" stroke="#065F46" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M16 12C16 13.1046 15.1046 14 14 14H10C8.89543 14 8 13.1046 8 12C8 10.8954 8.89543 10 10 10H14C15.1046 10 16 10.8954 16 12Z" fill="white"/>
+                    <path d="M10 14L8 16V14H10Z" fill="white"/>
+                </svg>
+                BandingKita
+            </a>
+            
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center space-x-6">
+                <a href="#form-banding" class="text-slate-600 hover:text-emerald-700 font-medium">Banding Akun</a>
+                <a href="#lapor-penipu" class="text-slate-600 hover:text-emerald-700 font-medium">Lapor Penipu</a>
+                <a href="#studi-kasus" class="text-slate-600 hover:text-emerald-700 font-medium">Studi Kasus</a>
+                <a href="#faq" class="text-slate-600 hover:text-emerald-700 font-medium">FAQ</a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-slate-600 hover:text-emerald-700 focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+
+             <!-- Mobile Menu -->
+            <div id="mobile-menu" class="hidden md:hidden absolute top-full left-0 right-0 bg-white border-b border-slate-200 shadow-md">
+                <div class="flex flex-col items-center space-y-4 py-4">
+                    <a href="#form-banding" class="mobile-menu-link text-slate-600 hover:text-emerald-700 font-medium">Banding Akun</a>
+                    <a href="#lapor-penipu" class="mobile-menu-link text-slate-600 hover:text-emerald-700 font-medium">Lapor Penipu</a>
+                    <a href="#studi-kasus" class="mobile-menu-link text-slate-600 hover:text-emerald-700 font-medium">Studi Kasus</a>
+                    <a href="#faq" class="mobile-menu-link text-slate-600 hover:text-emerald-700 font-medium">FAQ</a>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Hero Section -->
+        <section class="py-20 md:py-32 text-center hero-bg">
+            <div class="container mx-auto px-6">
+                <h2 class="text-4xl md:text-5xl font-bold text-slate-800 leading-tight">Platform Keamanan Komunitas WhatsApp</h2>
+                <p class="text-2xl font-semibold text-emerald-700 mt-3">Bandingkan Akun Anda & Laporkan Penipu.</p>
+                <p class="mt-6 max-w-3xl mx-auto text-lg text-slate-600">
+                    BandingKita adalah solusi lengkap untuk memulihkan akun yang ditangguhkan dan membantu memberantas penipuan di WhatsApp.
+                </p>
+                <div class="mt-8 flex flex-col sm:flex-row justify-center items-center gap-4">
+                    <a href="#form-banding" class="btn btn-primary">Banding Akun Saya</a>
+                    <a href="#lapor-penipu" class="btn btn-danger">Lapor Akun Penipu</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Form Section -->
+        <section id="form-banding" class="py-20 bg-slate-50">
+             <div class="container mx-auto px-6 max-w-3xl">
+                <div class="card p-8 md:p-12">
+                    <h3 class="text-2xl md:text-3xl font-bold text-center mb-2">Banding Akun Pribadi Anda</h3>
+                    <p class="text-slate-600 text-center mb-8">Isi detail di bawah ini jika akun Anda yang ditangguhkan secara tidak adil.</p>
+                    
+                    <form id="appeal-form" class="space-y-6">
+                        <div>
+                            <label for="language-selector-appeal" class="block font-semibold mb-2 text-slate-700">Bahasa Template</label>
+                            <select id="language-selector-appeal" class="form-input">
+                                <option value="id">Bahasa Indonesia</option>
+                                <option value="en">English</option>
+                                <option value="ko">한국어 (Korean)</option>
+                                <option value="ja">日本語 (Japanese)</option>
+                                <option value="ru">Русский (Russian)</option>
+                                <option value="zh">中文 (Chinese)</option>
+                                <option value="ar">العربية (Arabic)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="whatsapp-number" class="block font-semibold mb-2 text-slate-700">Nomor WhatsApp yang Diblokir</label>
+                            <input type="text" id="whatsapp-number" class="form-input" placeholder="+62 812 3456 7890" required>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div>
+                                <label for="ban-date" class="block font-semibold mb-2 text-slate-700">Tanggal Diblokir</label>
+                                <input type="date" id="ban-date" class="form-input" required>
+                            </div>
+                            <div>
+                                <label for="ban-time" class="block font-semibold mb-2 text-slate-700">Perkiraan Waktu</label>
+                                <input type="time" id="ban-time" class="form-input" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="last-activity" class="block font-semibold mb-2 text-slate-700">Jelaskan Aktivitas Terakhir Anda (Singkat)</label>
+                            <div id="appeal-helper-text" class="mb-2"></div>
+                            <textarea id="last-activity" class="form-input" rows="4" placeholder="Contoh: Sedang chat dengan keluarga di grup, membalas pesan dari rekan kerja, dan melihat status teman." required></textarea>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                             <button type="button" id="generate-template" class="btn btn-secondary w-full">Buat Teks (Template)</button>
+                             <button type="submit" id="generate-smart-text" class="btn btn-primary w-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.83,3.05C12.42,2.33 11.58,2.33 11.17,3.05L9.67,5.77C9.55,5.99 9.32,6.15 9.07,6.18L6.1,6.63C5.33,6.73 5.03,7.67 5.58,8.22L7.77,10.4C7.95,10.58 8.04,10.84 8,11.1L7.5,14.07C7.38,14.84 8.2,15.45 8.89,15.09L11.5,13.68C11.73,13.56 12.27,13.56 12.5,13.68L15.11,15.09C15.8,15.45 16.62,14.84 16.5,14.07L16,11.1C15.96,10.84 16.05,10.58 16.23,10.4L18.42,8.22C18.97,7.67 18.67,6.73 17.9,6.63L14.93,6.18C14.68,6.15 14.45,5.99 14.33,5.77L12.83,3.05M19,15L17.74,15.33L19,16.58L18.33,17.84L17.08,16.58L17.41,17.84L16.16,19L17.41,17.84L16.16,19L17.41,20.16L16.16,19L17.08,21.42L18.33,20.16L19,21.42L20.26,20.16L19,19L20.26,17.84L19,16.58L20.26,17.84L21.5,16.58L20.26,17.84L21.5,15.33L20.26,16.58L21.5,15.33L19,15Z"></path></svg>
+                                Buat Teks (Cerdas)
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hasil Banding Section (Hidden by default) -->
+        <section id="hasil-banding" class="py-20 bg-white hidden">
+             <div class="container mx-auto px-6 max-w-4xl">
+                <div id="loading-state" class="text-center hidden">
+                    <div class="loader mx-auto"></div>
+                    <p class="mt-4 text-slate-600 font-semibold">Membuat draf banding terbaik untuk Anda...</p>
+                </div>
+                
+                <div id="result-content">
+                    <h3 class="text-2xl md:text-3xl font-bold text-center mb-2">Langkah Lanjutan: Kirim Teks Banding Anda</h3>
+                    <p class="text-slate-600 text-center mb-8">Mulai dengan teks pertama. Jika ditolak, gunakan opsi di bawahnya secara berurutan.</p>
+                    
+                    <div class="card p-6 md:p-8">
+                        <h4 class="font-bold text-lg mb-2 text-emerald-700">Teks 1: Banding Awal (Cerdas / Template)</h4>
+                        <div class="generated-text-area" id="ai-appeal-text"></div>
+                        <div class="flex flex-col sm:flex-row gap-3 mt-4">
+                            <button class="btn btn-secondary w-full" onclick="copyToClipboard('ai-appeal-text', 'Teks banding berhasil disalin!')">Salin Teks</button>
+                            <button id="send-ai-email" class="btn btn-primary w-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" /><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" /></svg>
+                                Kirim Langsung via Email
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card p-6 md:p-8 mt-10">
+                        <h4 class="font-bold text-lg mb-2 text-slate-700">Teks 2: Metode Keramat (Jika Banding Pertama Ditolak)</h4>
+                        <div class="generated-text-area" id="keramat-appeal-text"></div>
+                        <div class="flex flex-col sm:flex-row gap-3 mt-4">
+                            <button class="btn btn-secondary w-full" onclick="copyToClipboard('keramat-appeal-text', 'Teks Metode Keramat berhasil disalin!')">Salin Teks</button>
+                            <button id="send-keramat-email" class="btn btn-primary w-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" /><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" /></svg>
+                                Kirim Langsung via Email
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card p-6 md:p-8 mt-10">
+                        <h4 class="font-bold text-lg mb-2 text-red-700">Teks 3: Opsi Terakhir (Jika Balasan Masih Otomatis)</h4>
+                        <p class="text-sm text-slate-600 mb-4">Gunakan teks ini jika Anda menerima balasan template yang menyuruh Anda menghubungi via aplikasi. Teks ini menekankan bahwa Anda tidak bisa mengakses aplikasi.</p>
+                        <div class="generated-text-area" id="final-appeal-text"></div>
+                        <div class="flex flex-col sm:flex-row gap-3 mt-4">
+                            <button class="btn btn-secondary w-full" onclick="copyToClipboard('final-appeal-text', 'Teks Opsi Terakhir berhasil disalin!')">Salin Teks</button>
+                            <button id="send-final-email" class="btn btn-danger w-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" /><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" /></svg>
+                                Kirim Langsung via Email
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="card p-6 md:p-8 mt-10 border-t-4 border-blue-600">
+                        <h4 class="font-bold text-lg mb-2 text-blue-700">Teks 4: Jalur Alternatif via Formulir Resmi</h4>
+                        <p class="text-sm text-slate-600 mb-4">Jika semua email di atas gagal dan Anda masih menerima balasan otomatis, gunakan teks ini di formulir kontak resmi WhatsApp untuk mencoba menembus blokir bot.</p>
+                        <div class="generated-text-area" id="form-appeal-text"></div>
+                        <div class="mt-4">
+                            <button class="btn btn-alternative w-full" onclick="copyAndOpenForm('form-appeal-text', 'https://www.whatsapp.com/contact')">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" /></svg>
+                                Salin Teks & Buka Formulir
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Lapor Penipu Section -->
+        <section id="lapor-penipu" class="py-20 bg-slate-50">
+            <div class="container mx-auto px-6 max-w-3xl">
+                <div class="card p-8 md:p-12">
+                    <h3 class="text-2xl md:text-3xl font-bold text-center mb-4">Lapor Akun Penipu</h3>
+                    <div class="p-4 mb-6 bg-red-50 border-l-4 border-red-500 text-red-700">
+                        <div class="flex">
+                            <div class="py-1"><svg class="h-6 w-6 text-red-500 mr-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.21 3.03-1.742 3.03H4.42c-1.532 0-2.492-1.696-1.742-3.03l5.58-9.92zM10 13a1 1 0 110-2 1 1 0 010 2zm-1-8a1 1 0 00-1 1v3a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" /></svg></div>
+                            <div>
+                                <p class="font-bold">PERINGATAN KERAS</p>
+                                <p class="text-sm">Fitur ini HANYA untuk melaporkan penipuan yang terbukti. Penyalahgunaan fitur dapat menyebabkan akun ANDA diblokir.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <form id="report-form" class="space-y-6">
+                        <div>
+                            <label for="language-selector-report" class="block font-semibold mb-2 text-slate-700">Bahasa Laporan</label>
+                            <select id="language-selector-report" class="form-input">
+                                <option value="id">Bahasa Indonesia</option>
+                                <option value="en">English</option>
+                                <option value="ko">한국어 (Korean)</option>
+                                <option value="ja">日本語 (Japanese)</option>
+                                <option value="ru">Русский (Russian)</option>
+                                <option value="zh">中文 (Chinese)</option>
+                                <option value="ar">العربية (Arabic)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="scammer-number" class="block font-semibold mb-2 text-slate-700">Nomor WhatsApp Penipu</label>
+                            <input type="text" id="scammer-number" class="form-input" placeholder="+62 898 7654 3210" required>
+                        </div>
+                        <div>
+                            <label for="scam-date" class="block font-semibold mb-2 text-slate-700">Tanggal Kejadian Penipuan</label>
+                            <input type="date" id="scam-date" class="form-input" required>
+                        </div>
+                        <div>
+                            <label for="scam-chronology" class="block font-semibold mb-2 text-slate-700">Jelaskan Kronologi Penipuan (Singkat)</label>
+                            <div id="report-helper-text" class="mb-2"></div>
+                            <textarea id="scam-chronology" class="form-input" rows="4" placeholder="Contoh: Pelaku berpura-pura menjadi kurir paket dan mengirim file .apk, lalu meminta saya untuk menginstalnya." required></textarea>
+                        </div>
+                        <div class="flex flex-col sm:flex-row gap-4 pt-2">
+                             <button type="button" id="generate-report-template" class="btn btn-secondary w-full">Buat Teks (Template)</button>
+                             <button type="submit" id="generate-report-smart" class="btn btn-danger w-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor"><path d="M12.83,3.05C12.42,2.33 11.58,2.33 11.17,3.05L9.67,5.77C9.55,5.99 9.32,6.15 9.07,6.18L6.1,6.63C5.33,6.73 5.03,7.67 5.58,8.22L7.77,10.4C7.95,10.58 8.04,10.84 8,11.1L7.5,14.07C7.38,14.84 8.2,15.45 8.89,15.09L11.5,13.68C11.73,13.56 12.27,13.56 12.5,13.68L15.11,15.09C15.8,15.45 16.62,14.84 16.5,14.07L16,11.1C15.96,10.84 16.05,10.58 16.23,10.4L18.42,8.22C18.97,7.67 18.67,6.73 17.9,6.63L14.93,6.18C14.68,6.15 14.45,5.99 14.33,5.77L12.83,3.05M19,15L17.74,15.33L19,16.58L18.33,17.84L17.08,16.58L17.41,17.84L16.16,19L17.41,17.84L16.16,19L17.41,20.16L16.16,19L17.08,21.42L18.33,20.16L19,21.42L20.26,20.16L19,19L20.26,17.84L19,16.58L20.26,17.84L21.5,16.58L20.26,17.84L21.5,15.33L20.26,16.58L21.5,15.33L19,15Z"></path></svg>
+                                Buat Teks Laporan (Cerdas)
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hasil Laporan Section (Hidden by default) -->
+        <section id="hasil-laporan" class="py-20 bg-white hidden">
+            <div class="container mx-auto px-6 max-w-4xl">
+                 <div id="report-loading-state" class="text-center hidden">
+                    <div class="loader mx-auto"></div>
+                    <p class="mt-4 text-slate-600 font-semibold">Membuat draf laporan terbaik...</p>
+                </div>
+                <div id="report-result-content">
+                    <h3 class="text-2xl md:text-3xl font-bold text-center mb-8">Tindak Lanjuti Laporan Anda</h3>
+                    <div class="card p-6 md:p-8">
+                        <h4 class="font-bold text-lg mb-2 text-red-700">Teks Laporan untuk Dikirim via Email</h4>
+                        <p class="text-sm text-slate-600 mb-4">Pastikan Anda melampirkan bukti berupa tangkapan layar (screenshot) percakapan saat mengirim email ini.</p>
+                        <div class="generated-text-area" id="report-text-area"></div>
+                        <div class="flex flex-col sm:flex-row gap-3 mt-4">
+                            <button class="btn btn-secondary w-full" onclick="copyToClipboard('report-text-area', 'Teks laporan berhasil disalin!')">Salin Teks</button>
+                            <button id="send-report-email" class="btn btn-danger w-full">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" /><path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" /></svg>
+                                Kirim Laporan via Email
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Studi Kasus Section -->
+        <section id="studi-kasus" class="py-20 bg-slate-50">
+            <div class="container mx-auto px-6 max-w-5xl">
+                <h3 class="text-3xl font-bold text-center mb-12">Studi Kasus & Analisis Pemblokiran</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="card p-6">
+                        <span class="font-bold text-sm text-yellow-600 bg-yellow-100 px-2 py-1 rounded-full inline-block mb-3">Kasus #1: Salah Paham Sistem</span>
+                        <h4 class="text-lg font-semibold mb-2">Terlalu Cepat Bergabung ke Banyak Grup</h4>
+                        <p class="text-slate-600 text-sm">Pengguna baru saja membeli nomor baru untuk bisnis dan langsung bergabung dengan 20+ grup promosi dalam satu jam. Sistem otomatis WhatsApp menandainya sebagai aktivitas bot/spam, yang berujung pada pemblokiran sementara.</p>
+                        <p class="mt-3 text-sm font-semibold text-emerald-700">Solusi: Lakukan aktivitas secara bertahap. Mulai dengan chat personal, lalu bergabunglah ke grup satu per satu dalam rentang waktu beberapa jam atau hari.</p>
+                    </div>
+                    <div class="card p-6">
+                        <span class="font-bold text-sm text-red-600 bg-red-100 px-2 py-1 rounded-full inline-block mb-3">Kasus #2: Laporan Massal</span>
+                        <h4 class="text-lg font-semibold mb-2">Perselisihan di Grup Komunitas</h4>
+                        <p class="text-slate-600 text-sm">Pengguna terlibat perdebatan sengit di sebuah grup. Anggota grup lain yang tidak setuju bersekongkol untuk melaporkan akun pengguna secara massal. Akibatnya, sistem memblokir akun tersebut karena menerima banyak laporan dalam waktu singkat.</p>
+                        <p class="mt-3 text-sm font-semibold text-emerald-700">Solusi: Selalu jaga etika berkomunikasi. Jika situasi memanas, lebih baik keluar dari percakapan atau grup untuk sementara waktu. Hindari konfrontasi yang tidak perlu.</p>
+                    </div>
+                    <div class="card p-6">
+                        <span class="font-bold text-sm text-blue-600 bg-blue-100 px-2 py-1 rounded-full inline-block mb-3">Kasus #3: Aplikasi Ilegal</span>
+                        <h4 class="text-lg font-semibold mb-2">Menggunakan WhatsApp Modifikasi (GBWhatsApp)</h4>
+                        <p class="text-slate-600 text-sm">Pengguna menginstal GBWhatsApp untuk mendapatkan fitur tambahan. WhatsApp mendeteksi penggunaan aplikasi tidak resmi yang melanggar Ketentuan Layanan, sehingga akunnya diblokir secara permanen setelah beberapa peringatan.</p>
+                        <p class="mt-3 text-sm font-semibold text-emerald-700">Solusi: Hanya gunakan aplikasi WhatsApp resmi yang diunduh dari Play Store atau App Store. Keamanan dan kelangsungan akun Anda jauh lebih berharga daripada fitur tambahan.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section id="faq" class="py-20 bg-white">
+            <div class="container mx-auto px-6 max-w-3xl">
+                <h3 class="text-3xl font-bold text-center mb-12">Pertanyaan yang Sering Diajukan</h3>
+                <div id="faq-container" class="space-y-4">
+                    <!-- FAQ items will be inserted here by JS -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Kisah Sukses Section -->
+        <section id="kisah-sukses" class="py-20 bg-slate-50">
+            <div class="container mx-auto px-6 max-w-5xl">
+                <h3 class="text-3xl font-bold text-center mb-12">Kisah Sukses dari Pengguna</h3>
+                <div id="testimonials-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Testimonial items will be inserted here by JS -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-800 text-slate-300 py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p>&copy; 2025 BandingKita. Dibuat untuk membantu pengguna.</p>
+            <p class="text-sm text-slate-400 mt-2">Aplikasi ini tidak berafiliasi dengan WhatsApp atau Meta.</p>
+        </div>
+    </footer>
+
+    <div id="notification-area"></div>
+
+    <script>
+        // This script is intentionally left separate and without module type
+        // to ensure global functions are available before modules load.
+        window.showNotification = function(message) {
+            const container = document.getElementById('notification-area');
+            if (!container) return;
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.textContent = message;
+            container.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.classList.add('show');
+            }, 10);
+
+            setTimeout(() => {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (container.contains(notification)) {
+                        container.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+        
+        // Make helper functions globally available
+        window.copyToClipboard = function(elementId, message) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const textToCopy = el.innerText;
+            const textArea = document.createElement("textarea");
+            textArea.value = textToCopy;
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                window.showNotification(message || 'Teks berhasil disalin!');
+            } catch (err) {
+                console.error('Gagal menyalin teks: ', err);
+                window.showNotification('Gagal menyalin. Salin manual.');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        window.copyAndOpenForm = function(elementId, url) {
+            copyToClipboard(elementId, 'Teks untuk formulir berhasil disalin!');
+            window.open(url, '_blank');
+        }
+
+    </script>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // --- Mobile Menu Logic ---
+            const mobileMenuButton = document.getElementById('mobile-menu-button');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileMenuLinks = document.querySelectorAll('.mobile-menu-link');
+
+            mobileMenuButton.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            mobileMenuLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                });
+            });
+
+            // --- Banding Akun Elements ---
+            const appealForm = document.getElementById('appeal-form');
+            const hasilSection = document.getElementById('hasil-banding');
+            const loadingState = document.getElementById('loading-state');
+            const resultContent = document.getElementById('result-content');
+            const generateTemplateBtn = document.getElementById('generate-template');
+            const generateSmartBtn = document.getElementById('generate-smart-text');
+            const sendAiEmailBtn = document.getElementById('send-ai-email');
+            const sendKeramatEmailBtn = document.getElementById('send-keramat-email');
+            const sendFinalEmailBtn = document.getElementById('send-final-email');
+
+            // --- Lapor Penipu Elements ---
+            const reportForm = document.getElementById('report-form');
+            const hasilLaporanSection = document.getElementById('hasil-laporan');
+            const reportTextArea = document.getElementById('report-text-area');
+            const sendReportEmailBtn = document.getElementById('send-report-email');
+            const generateReportTemplateBtn = document.getElementById('generate-report-template');
+            const generateReportSmartBtn = document.getElementById('generate-report-smart');
+            const reportLoadingState = document.getElementById('report-loading-state');
+            const reportResultContent = document.getElementById('report-result-content');
+
+             // --- Language Helper Text Logic ---
+            const langSelectorAppeal = document.getElementById('language-selector-appeal');
+            const appealHelperText = document.getElementById('appeal-helper-text');
+            const langSelectorReport = document.getElementById('language-selector-report');
+            const reportHelperText = document.getElementById('report-helper-text');
+
+            const helperTextMap = {
+                id: 'PENTING: Aplikasi ini tidak menerjemahkan teks Anda. Harap tulis deskripsi di atas dalam <strong>Bahasa Indonesia</strong>.',
+                en: 'IMPORTANT: This app does not translate your text. Please write your description above in <strong>English</strong>.',
+                ko: '중요: 이 앱은 텍스트를 번역하지 않습니다. 위의 설명을 <strong>한국어</strong>로 작성해 주세요.',
+                ja: '重要：このアプリはテキストを翻訳しません。上記の説明を<strong>日本語</strong>で記入してください。',
+                ru: 'ВАЖНО: Это приложение не переводит ваш текст. Пожалуйста, напишите ваше описание выше на <strong>русском языке</strong>.',
+                zh: '重要提示：本应用不会翻译您的文本。请用<strong>中文</strong>填写以上描述。',
+                ar: 'هام: هذا التطبيق لا يترجم النص الذي تكتبه. يرجى كتابة وصفك أعلاه باللغة <strong>العربية</strong>.'
+            };
+            
+            function updateHelperText(selector, helperElement) {
+                const selectedLang = selector.value;
+                if (selectedLang === 'id') {
+                    helperElement.innerHTML = '';
+                    helperElement.classList.add('hidden');
+                } else {
+                    helperElement.innerHTML = `<div class="p-3 mt-2 bg-yellow-50 border-l-4 border-yellow-400 text-yellow-800 text-sm">${helperTextMap[selectedLang]}</div>`;
+                    helperElement.classList.remove('hidden');
+                }
+            }
+
+            langSelectorAppeal.addEventListener('change', () => updateHelperText(langSelectorAppeal, appealHelperText));
+            langSelectorReport.addEventListener('change', () => updateHelperText(langSelectorReport, reportHelperText));
+
+            // Initial state
+            updateHelperText(langSelectorAppeal, appealHelperText);
+            updateHelperText(langSelectorReport, reportHelperText);
+           
+
+            // --- Banding Akun Logic ---
+            generateTemplateBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (!appealForm.checkValidity()) {
+                    appealForm.reportValidity();
+                    return;
+                }
+                const data = getFormData();
+                loadingState.classList.add('hidden');
+                resultContent.classList.remove('hidden');
+                generateAppealTexts(data.number, data.date, data.time, data.activity, false);
+                hasilSection.classList.remove('hidden');
+                hasilSection.scrollIntoView({ behavior: 'smooth' });
+            });
+
+            appealForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                if (!appealForm.checkValidity()) {
+                    appealForm.reportValidity();
+                    return;
+                }
+                const data = getFormData();
+                hasilSection.classList.remove('hidden');
+                loadingState.classList.remove('hidden');
+                resultContent.classList.add('hidden');
+                hasilSection.scrollIntoView({ behavior: 'smooth' });
+
+                // Simulate processing time
+                setTimeout(() => {
+                    generateSmartAppealText(data.number, data.date, data.time, data.activity);
+                    loadingState.classList.add('hidden');
+                    resultContent.classList.remove('hidden');
+                }, 1000);
+            });
+            
+            sendAiEmailBtn.addEventListener('click', () => {
+                const subject = document.getElementById('email-subject').innerText;
+                const body = document.getElementById('ai-appeal-text').innerText;
+                sendEmail(subject, body);
+            });
+
+            sendKeramatEmailBtn.addEventListener('click', () => {
+                const subject = document.getElementById('email-subject').innerText;
+                const body = document.getElementById('keramat-appeal-text').innerText;
+                sendEmail(subject, body);
+            });
+            
+            sendFinalEmailBtn.addEventListener('click', () => {
+                const subject = document.getElementById('email-subject').innerText;
+                const body = document.getElementById('final-appeal-text').innerText;
+                sendEmail(subject, body);
+            });
+            
+            // --- Lapor Penipu Logic ---
+            generateReportTemplateBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                if (!reportForm.checkValidity()) {
+                    reportForm.reportValidity();
+                    return;
+                }
+                const scammerNumber = document.getElementById('scammer-number').value;
+                const scamDate = document.getElementById('scam-date').value;
+                const scamChronology = document.getElementById('scam-chronology').value;
+                
+                reportLoadingState.classList.add('hidden');
+                reportResultContent.classList.remove('hidden');
+                generateReportText(scammerNumber, scamDate, scamChronology);
+                hasilLaporanSection.classList.remove('hidden');
+                hasilLaporanSection.scrollIntoView({ behavior: 'smooth' });
+            });
+            
+            reportForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                 if (!reportForm.checkValidity()) {
+                    reportForm.reportValidity();
+                    return;
+                }
+                const scammerNumber = document.getElementById('scammer-number').value;
+                const scamDate = document.getElementById('scam-date').value;
+                const scamChronology = document.getElementById('scam-chronology').value;
+
+                hasilLaporanSection.classList.remove('hidden');
+                reportLoadingState.classList.remove('hidden');
+                reportResultContent.classList.add('hidden');
+                hasilLaporanSection.scrollIntoView({ behavior: 'smooth' });
+                
+                setTimeout(() => {
+                    generateSmartReportText(scammerNumber, scamDate, scamChronology);
+                    reportLoadingState.classList.add('hidden');
+                    reportResultContent.classList.remove('hidden');
+                }, 1000);
+            });
+
+            sendReportEmailBtn.addEventListener('click', () => {
+                const scammerNumber = document.getElementById('scammer-number').value;
+                const lang = document.getElementById('language-selector-report').value;
+                const subject = lang === 'en' ? `Report on Fraudulent WhatsApp Account - ${scammerNumber}` : `Laporan Akun WhatsApp Penipu - ${scammerNumber}`;
+                const body = reportTextArea.innerText;
+                sendEmail(subject, body);
+            });
+
+            // --- General Initialization ---
+            renderTestimonials();
+            renderFAQs();
+
+            // --- Helper Functions ---
+            function getFormData() {
+                return {
+                    number: document.getElementById('whatsapp-number').value,
+                    date: document.getElementById('ban-date').value,
+                    time: document.getElementById('ban-time').value,
+                    activity: document.getElementById('last-activity').value,
+                    lang: document.getElementById('language-selector-appeal').value
+                };
+            };
+        });
+
+        function sendEmail(subject, body) {
+            const recipient = 'support@whatsapp.com';
+            const mailtoLink = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+            window.location.href = mailtoLink;
+            window.showNotification('Membuka aplikasi email... Jika tidak terbuka, salin teks secara manual.');
+        }
+        
+        // --- Smart Text Generators (Client-Side) ---
+
+        function generateSmartAppealText(number, date, time, activity) {
+            generateAppealTexts(number, date, time, activity, true);
+        }
+
+        function generateSmartReportText(scammerNumber, scamDate, scamChronology) {
+            generateReportText(scammerNumber, scamDate, scamChronology, true);
+        }
+
+        function generateReportText(scammerNumber, scamDate, scamChronology, isSmart = false) {
+            const lang = document.getElementById('language-selector-report').value;
+            const localeMap = { id: 'id-ID', en: 'en-US', ko: 'ko-KR', ja: 'ja-JP', ru: 'ru-RU', zh: 'zh-CN', ar: 'ar-SA' };
+            const formattedDate = new Date(scamDate).toLocaleDateString(localeMap[lang] || 'id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            const openings = {
+                en: ["I am writing to formally report an account for fraudulent activities.", "This is a report regarding a WhatsApp account engaging in deceptive practices.", "I wish to bring to your attention an account involved in a scam."],
+                id: ["Saya menulis untuk melaporkan secara resmi sebuah akun yang terlibat aktivitas penipuan.", "Ini adalah laporan mengenai akun WhatsApp yang melakukan praktik penipuan.", "Saya ingin memberitahukan mengenai sebuah akun yang terlibat dalam penipuan."]
+            };
+
+            const closings = {
+                en: ["I trust you will investigate this matter promptly.", "I hope for swift action to prevent further harm.", "Thank you for your attention to this serious issue."],
+                id: ["Saya percaya Anda akan menginvestigasi masalah ini dengan segera.", "Saya berharap ada tindakan cepat untuk mencegah kerugian lebih lanjut.", "Terima kasih atas perhatian Anda pada masalah serius ini."]
+            };
+            
+            let opening = isSmart ? (openings[lang] ? openings[lang][Math.floor(Math.random() * openings[lang].length)] : openings['id'][Math.floor(Math.random() * openings['id'].length)]) : (lang === 'en' ? "I am writing to report a WhatsApp account..." : "Saya melaporkan akun WhatsApp...");
+            let closing = isSmart ? (closings[lang] ? closings[lang][Math.floor(Math.random() * closings[lang].length)] : closings['id'][Math.floor(Math.random() * closings['id'].length)]) : (lang === 'en' ? "I hope you can promptly review..." : "Saya harap tim WhatsApp dapat segera...");
+
+
+            const texts = {
+                en: `${opening}\n\nDetails:\n- Perpetrator's WhatsApp Number: ${scammerNumber}\n- Approximate Date of Incident: ${formattedDate}\n\nChronology:\n"${scamChronology}"\n\nI have attached screenshots of the conversation as evidence. Please do not share my personal information with the reported user.\n\n${closing}\n\nSincerely,\n[Your Full Name]`,
+                id: `${opening}\n\nDetail:\n- Nomor Pelaku: ${scammerNumber}\n- Tanggal Kejadian: ${formattedDate}\n\nKronologi:\n"${scamChronology}"\n\nSaya melampirkan screenshot percakapan sebagai bukti. Mohon jaga kerahasiaan data saya.\n\n${closing}\n\nTerima kasih,\n[Nama Lengkap Anda]`,
+                // Other languages are simplified for the template version
+                ko: `WhatsApp 지원팀께,\n\n사기 행위에 사용된 것으로 강력히 의심되는 WhatsApp 계정을 신고합니다.\n\n세부 정보:\n- 가해자 WhatsApp 번호: ${scammerNumber}\n- 사건 발생일: ${formattedDate}\n\n사기 경위:\n"${scamChronology}"\n\n증거로 대화 스크린샷을 첨부했습니다. 제 개인 정보를 신고된 사용자와 공유하지 마십시오.\n\n신속한 조치를 바랍니다.\n\n감사합니다,\n[성함]`,
+                ja: `WhatsAppサポートチーム様\n\n詐欺行為に使用されていると強く信じられるWhatsAppアカウントを報告します。\n\n詳細:\n- 加害者のWhatsApp番号: ${scammerNumber}\n- 事件発生日: ${formattedDate}\n\n詐欺の経緯:\n「${scamChronology}」\n\n証拠として会話のスクリーンショットを添付しました。私の個人情報を報告されたユーザーと共有しないでください。\n\n迅速な対応をお願いします。\n\n敬具\n[お名前]`,
+                ru: `Уважаемая служба поддержки WhatsApp,\n\nЯ сообщаю об учетной записи WhatsApp, которая, по моему убеждению, используется для мошенничества.\n\nДетали:\n- Номер WhatsApp нарушителя: ${scammerNumber}\n- Дата инцидента: ${formattedDate}\n\nХронология:\n"${scamChronology}"\n\nЯ приложил скриншоты разговора в качестве доказательства. Пожалуйста, не передавайте мою личную информацию.\n\nНадеюсь на ваши быстрые действия.\n\nС уважением,\n[Ваше полное имя]`,
+                zh: `尊敬的WhatsApp支持团队：\n\n我举报一个涉嫌用于欺诈活动的WhatsApp帐户。\n\n详情：\n- 行为人WhatsApp号码： ${scammerNumber}\n- 事件日期： ${formattedDate}\n\n过程：\n“${scamChronology}”\n\n我已附上对话截图作为证据。请不要分享我的个人信息。\n\n希望你们能迅速采取行动。\n\n此致, [您的全名]`,
+                ar: `فريق دعم WhatsApp المحترم،\n\nأبلغ عن حساب WhatsApp يستخدم في أنشطة احتيالية.\n\nالتفاصيل:\n- رقم الجاني: ${scammerNumber}\n- تاريخ الواقعة: ${formattedDate}\n\nالتسلسل الزمني:\n"${scamChronology}"\n\nأرفقت لقطات شاشة كدليل. يرجى الحفاظ على سرية معلوماتي.\n\nآمل اتخاذ إجراء سريع.\n\nمع خالص التقدير،\n[اسمك الكامل]`
+            };
+            
+            const reportText = (texts[lang] || texts['id']).trim();
+            const reportTextArea = document.getElementById('report-text-area');
+            if (reportTextArea) reportTextArea.innerText = reportText;
+        }
+
+        function generateAppealTexts(number, date, time, activity, isSmart = false) {
+             const lang = document.getElementById('language-selector-appeal').value;
+            const localeMap = { id: 'id-ID', en: 'en-US', ko: 'ko-KR', ja: 'ja-JP', ru: 'ru-RU', zh: 'zh-CN', ar: 'ar-SA' };
+            const formattedDate = new Date(date).toLocaleDateString(localeMap[lang] || 'id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            let initialText = '';
+            
+            const textMap = {
+                en: {
+                    initial: `Dear WhatsApp Support Team,\n\nI am writing to request a review of my account suspension, number ${number}, which occurred around ${formattedDate} at ${time}.\n\nI believe this suspension is a mistake. My last activity was: "${activity}". This is normal usage and does not violate your Terms of Service.\n\nThis ban impacts my daily communication. Please review my case and reactivate my account.\n\nThank you,\n[Your Full Name]`,
+                    keramat: `Dear WhatsApp Support Team,\n\nI am writing again as my account ${number} is still suspended. I sincerely believe this needs further review by a senior team. I have re-read the Terms of Service and cannot find any violation on my part.\n\nI request that my case be escalated for a manual review by a specialist. Please provide clarity on this matter.\n\nSincerely,\n[Your Full Name]`,
+                    final: `Dear WhatsApp Support Team,\n\nRegarding my account ${number}, I keep receiving automated replies telling me to contact support via the app. I CANNOT do this because my account is SUSPENDED.\n\nI feel stuck in an automated loop. Please DO NOT CLOSE this ticket and escalate it to a HUMAN for a manual review.\n\nSincerely,\n[Your Full Name]`,
+                    form: `My WhatsApp Number: ${number}\n\nIssue: My account is suspended, and I am stuck in an automated email loop. I have sent multiple emails but only get template replies. I CANNOT use in-app support because I am blocked. Please escalate this case for a manual review.\n\nThank you.`,
+                    subject: `Request for Review of Suspended WhatsApp Account ${number}`
+                },
+                id: {
+                    initial: `Yth. Tim Dukungan WhatsApp,\n\nSaya mengajukan peninjauan ulang atas penangguhan akun saya, nomor ${number}, yang terjadi sekitar tanggal ${formattedDate} pukul ${time}.\n\nSaya yakin penangguhan ini adalah kesalahan. Aktivitas terakhir saya adalah: "${activity}". Ini adalah penggunaan normal dan tidak melanggar Ketentuan Layanan.\n\nBlokir ini mengganggu komunikasi harian saya. Mohon tinjau kasus saya dan aktifkan kembali akun saya.\n\nTerima kasih,\n[Nama Lengkap Anda]`,
+                    keramat: `Yth. Tim Dukungan WhatsApp,\n\nSaya menulis kembali karena akun saya ${number} masih ditangguhkan. Saya yakin keputusan ini perlu ditinjau lebih lanjut oleh tim senior. Saya telah membaca kembali Ketentuan Layanan dan tidak menemukan pelanggaran dari pihak saya.\n\nSaya memohon agar kasus saya dieskalasi untuk peninjauan manual oleh spesialis. Mohon berikan kejelasan atas masalah ini.\n\nHormat saya,\n[Nama Lengkap Anda]`,
+                    final: `Yth. Tim Dukungan WhatsApp,\n\nMerujuk email saya sebelumnya tentang akun ${number}, saya terus menerima balasan otomatis yang menyuruh saya menghubungi via aplikasi. Saya TIDAK BISA melakukannya karena akun saya DITANGGUHKAN.\n\nSaya merasa terjebak dalam lingkaran otomatis. Mohon JANGAN TUTUP tiket ini dan eskalasi ke MANUSIA untuk peninjauan manual.\n\nHormat saya,\n[Nama Lengkap Anda]`,
+                    form: `Nomor WhatsApp Saya: ${number}\n\nMasalah: Akun saya ditangguhkan dan saya terjebak dalam lingkaran email otomatis. Saya sudah kirim beberapa email tapi hanya dibalas template. Saya TIDAK BISA pakai bantuan di aplikasi karena diblokir. Mohon eskalasi kasus ini untuk ditinjau manual.\n\nTerima kasih.`,
+                    subject: `Permohonan Peninjauan Ulang Akun WhatsApp ${number}`
+                },
+                ko: {
+                    initial: `WhatsApp 지원팀께,\n\n제 계정 ${number}의 정지에 대한 재검토를 요청합니다. 정지는 대략 ${formattedDate} ${time}에 발생했습니다.\n\n이 정지는 실수라고 생각합니다. 마지막 활동은 "${activity}"였습니다. 이는 정상적인 사용이며 서비스 약관을 위반하지 않았습니다.\n\n이 금지 조치는 저의 일상적인 소통에 영향을 미칩니다. 제 사례를 검토하고 계정을 다시 활성화해 주십시오.\n\n감사합니다,\n[성함]`,
+                    keramat: `WhatsApp 지원팀께,\n\n제 계정 ${number}이 여전히 정지되어 있어 다시 연락드립니다. 이 결정은 상위 팀의 추가 검토가 필요하다고 생각합니다. 서비스 약관을 다시 읽어보았지만 제 쪽에서의 위반 사항을 찾을 수 없습니다.\n\n제 사례를 전문가의 수동 검토를 위해 상향 조정해 주시기를 요청합니다. 이 문제에 대해 명확히 해 주십시오.\n\n감사합니다,\n[성함]`,
+                    final: `WhatsApp 지원팀께,\n\n제 계정 ${number}에 대해 계속해서 앱을 통해 연락하라는 자동 응답을 받고 있습니다. 제 계정이 정지되었기 때문에 그렇게 할 수 없습니다.\n\n자동화된 루프에 갇힌 기분입니다. 이 티켓을 닫지 마시고 수동 검토를 위해 사람에게 전달해 주십시오.\n\n감사합니다,\n[성함]`,
+                    form: `제 WhatsApp 번호: ${number}\n\n문제: 계정이 정지되었고, 자동 이메일 루프에 갇혔습니다. 여러 번 이메일을 보냈지만 템플릿 답변만 받았습니다. 차단되어 앱 내 지원을 사용할 수 없습니다. 이 사례를 수동 검토를 위해 상향 조정해 주십시오.\n\n감사합니다.`,
+                    subject: `정지된 WhatsApp 계정 ${number}에 대한 재검토 요청`
+                },
+                ja: {
+                    initial: `WhatsAppサポートチーム様\n\n私のアカウント${number}の停止について、再審査を要請します。停止は${formattedDate}の${time}頃に発生しました。\n\nこの停止は間違いだと考えています。最後の活動は「${activity}」でした。これは通常の利用であり、利用規約に違反していません。\n\nこの停止は私の日常のコミュニケーションに影響を与えています。私のケースをレビューし、アカウントを再開してください。\n\n敬具\n[お名前]`,
+                    keramat: `WhatsAppサポートチーム様\n\n私のアカウント${number}がまだ停止されているため、再度連絡いたします。この決定は上級チームによるさらなるレビューが必要だと確信しています。利用規約を再読しましたが、私側に違反は見つかりませんでした。\n\n専門家による手動レビューのために、私のケースをエスカレーションしていただくようお願いします。この件について明確な説明をお願いします。\n\n敬具\n[お名前]`,
+                    final: `WhatsAppサポートチーム様\n\nアカウント${number}に関して、アプリ経由で連絡するよう自動返信が続いています。アカウントが停止されているため、それは不可能です。\n\n自動化されたループにはまっているように感じます。このチケットを閉じずに、手動レビューのために担当者にエスカレーションしてください。\n\n敬具\n[お名前]`,
+                    form: `私のWhatsApp番号: ${number}\n\n問題: アカウントが停止され、自動メールのループにはまっています。何度もメールを送りましたが、テンプレートの返信しかありません。ブロックされているため、アプリ内サポートは利用できません。このケースを手動レビューのためにエスカレーションしてください。\n\nありがとうございます。`,
+                    subject: `停止されたWhatsAppアカウント${number}の再審査要請`
+                },
+                ru: {
+                    initial: `Уважаемая служба поддержки WhatsApp,\n\nПрошу пересмотреть блокировку моего аккаунта с номером ${number}, которая произошла примерно ${formattedDate} в ${time}.\n\nЯ считаю, что блокировка является ошибкой. Моя последняя активность: "${activity}". Это нормальное использование и не нарушает Условия предоставления услуг.\n\nЭта блокировка мешает моему ежедневному общению. Пожалуйста, рассмотрите мой случай и восстановите аккаунт.\n\nСпасибо,\n[Ваше полное имя]`,
+                    keramat: `Уважаемая служба поддержки WhatsApp,\n\nЯ снова пишу, так как мой аккаунт ${number} все еще заблокирован. Я уверен, что это решение требует дополнительного рассмотрения старшей командой. Я перечитал Условия предоставления услуг и не нашел никаких нарушений с моей стороны.\n\nПрошу передать мой случай для ручного рассмотрения специалистом. Пожалуйста, внесите ясность в этот вопрос.\n\nС уважением,\n[Ваше полное имя]`,
+                    final: `Уважаемая служба поддержки WhatsApp,\n\nПо поводу моего аккаунта ${number}, я продолжаю получать автоматические ответы с просьбой связаться через приложение. Я НЕ МОГУ этого сделать, так как мой аккаунт ЗАБЛОКИРОВАН.\n\nЯ чувствую себя в ловушке автоматических ответов. Пожалуйста, НЕ ЗАКРЫВАЙТЕ этот тикет и передайте его ЧЕЛОВЕКУ для ручного рассмотрения.\n\nС уважением,\n[Ваше полное имя]`,
+                    form: `Мой номер WhatsApp: ${number}\n\nПроблема: Мой аккаунт заблокирован, и я застрял в цикле автоматических ответов по электронной почте. Я отправил несколько писем, но получаю только шаблонные ответы. Я НЕ МОГУ использовать поддержку в приложении, потому что я заблокирован. Пожалуйста, передайте этот случай для ручного рассмотрения.\n\nСпасибо.`,
+                    subject: `Запрос на пересмотр заблокированного аккаунта WhatsApp ${number}`
+                },
+                zh: {
+                    initial: `尊敬的WhatsApp支持团队：\n\n我写信请求审查我的WhatsApp帐户（号码 ${number}）的暂停，该暂停发生在大约 ${formattedDate} ${time}。\n\n我相信这次暂停是一个错误。我的最后一次活动是：“${activity}”。这是正常使用，并未违反您的服务条款。\n\n此禁令影响了我的日常通讯。请审查我的案件并重新激活我的帐户。\n\n谢谢, [您的全名]`,
+                    keramat: `尊敬的WhatsApp支持团队：\n\n我再次写信，因为我的帐户 ${number} 仍被暂停。我坚信此决定需要高级团队进一步审查。我已重读服务条款，未发现任何违规行为。\n\n我请求将我的案件上报给专家进行人工审查。请就此事作出澄清。\n\n此致, [您的全名]`,
+                    final: `尊敬的WhatsApp支持团队：\n\n关于我的帐户 ${number}，我一直收到自动回复，让我通过应用程序联系支持。我无法这样做，因为我的帐户已被暂停。\n\n我感觉陷入了自动回复的循环中。请不要关闭此工单，并将其上报给人工进行手动审查。\n\n此致, [您的全名]`,
+                    form: `我的WhatsApp号码： ${number}\n\n问题：我的帐户被暂停，我陷入了无用的自动电子邮件循环中。我发送了多封电子邮件，但只得到模板回复。我无法使用应用内支持，因为我被阻止了。请将此案上报以进行人工审查。\n\n谢谢。`,
+                    subject: `请求审查已暂停的WhatsApp帐户 ${number}`
+                },
+                ar: {
+                    initial: `فريق دعم WhatsApp المحترم،\n\nأكتب إليكم لطلب مراجعة تعليق حسابي رقم ${number}، والذي حدث تقريبًا في ${formattedDate} الساعة ${time}.\n\nأعتقد أن هذا التعليق خطأ. كان آخر نشاط لي هو: "${activity}". هذا استخدام عادي ولا ينتهك شروط الخدمة الخاصة بكم.\n\nهذا الحظر يؤثر على اتصالاتي اليومية. يرجى مراجعة حالتي وإعادة تفعيل حسابي.\n\nشكرًا،\n[اسمك الكامل]`,
+                    keramat: `فريق دعم WhatsApp المحترم،\n\nأكتب مرة أخرى لأن حسابي ${number} لا يزال معلقًا. أعتقد بصدق أن هذا القرار يحتاج إلى مراجعة إضافية من قبل فريق أعلى. لقد أعدت قراءة شروط الخدمة ولم أجد أي انتهاك من جانبي.\n\nأطلب تصعيد حالتي لمراجعة يدوية من قبل متخصص. يرجى تقديم توضيح بشأن هذه المسألة.\n\nمع خالص التقدير،\n[اسمك الكامل]`,
+                    final: `فريق دعم WhatsApp المحترم،\n\nبخصوص حسابي ${number}، ما زلت أتلقى ردودًا آلية تطلب مني الاتصال بالدعم عبر التطبيق. لا يمكنني فعل ذلك لأن حسابي معلق.\n\nأشعر بأنني عالق في حلقة آلية. يرجى عدم إغلاق هذه التذكرة وتصعيدها إلى شخص لمراجعتها يدويًا.\n\nمع خالص التقدير،\n[اسمك الكامل]`,
+                    form: `رقم WhatsApp الخاص بي: ${number}\n\nالمشكلة: تم تعليق حسابي، وأنا عالق في حلقة بريد إلكتروني آلية. لقد أرسلت رسائل بريد إلكتروني متعددة ولكنني أتلقى ردودًا نموذجية فقط. لا يمكنني استخدام الدعم داخل التطبيق لأنني محظور. يرجى تصعيد هذه الحالة للمراجعة اليدوية.\n\nشكرًا.`,
+                    subject: `طلب مراجعة حساب WhatsApp المعلق ${number}`
+                }
+            };
+            
+            const texts = textMap[lang] || textMap['id'];
+
+            if (!isSmart) {
+                initialText = texts.initial;
+            } else {
+                 const openings = {
+                    en: ["I am writing to kindly request a review of my account suspension...", "I would like to appeal the suspension of my WhatsApp account...", "I am contacting you today to seek assistance with my suspended account..."],
+                    id: ["Saya menulis untuk memohon peninjauan atas penangguhan akun saya...", "Saya ingin mengajukan banding atas penangguhan akun WhatsApp saya...", "Saya menghubungi Anda hari ini untuk meminta bantuan terkait akun saya yang ditangguhkan..."],
+                    ko: ["제 계정 정지에 대한 재검토를 정중히 요청드립니다...", "제 WhatsApp 계정 정지에 대해 이의를 제기하고 싶습니다...", "오늘 정지된 제 계정에 대한 도움을 요청하기 위해 연락드렸습니다..."],
+                    ja: ["アカウント停止について、再審査を謹んでお願い申し上げます...", "WhatsAppアカウントの停止について、異議を申し立てたいと思います...", "本日、停止されたアカウントについてご支援をいただきたく、ご連絡いたしました..."],
+                    ru: ["Я пишу, чтобы вежливо попросить о пересмотре блокировки моего аккаунта...", "Я хотел бы обжаловать блокировку моего аккаунта WhatsApp...", "Я обращаюсь к вам сегодня за помощью в связи с моим заблокированным аккаунтом..."],
+                    zh: ["我写信是为了恳请复审我的帐户暂停...", "我想就我的WhatsApp帐户被暂停提出申诉...", "我今天联系您是为了就我被暂停的帐户寻求帮助..."],
+                    ar: ["أكتب إليكم لأطلب بلطف مراجعة تعليق حسابي...", "أود أن أقدم استئنافًا لتعليق حسابي على WhatsApp...", "أتصل بكم اليوم لطلب المساعدة بشأن حسابي المعلق..."]
+                };
+                const reasons = {
+                    en: ["I believe this suspension may have been a misunderstanding or a system error.", "I am confident that I have not violated the Terms of Service and this was likely an automated error.", "I suspect my account was suspended by mistake, as my usage has always been compliant."],
+                    id: ["Saya yakin penangguhan ini mungkin terjadi karena kesalahpahaman atau kesalahan sistem.", "Saya yakin tidak melanggar Ketentuan Layanan dan ini kemungkinan adalah kesalahan otomatis.", "Saya menduga akun saya ditangguhkan karena kesalahan, karena penggunaan saya selalu patuh."],
+                    ko: ["이 정지는 오해나 시스템 오류일 수 있다고 생각합니다.", "저는 서비스 약관을 위반하지 않았으며 이것은 자동화된 오류일 가능성이 높다고 확신합니다.", "제 사용은 항상 규정을 준수했기 때문에 제 계정이 실수로 정지되었다고 생각합니다."],
+                    ja: ["この停止は誤解またはシステムエラーであった可能性があると考えています。", "利用規約に違反しておらず、これは自動化されたエラーである可能性が高いと確信しています。", "私の利用は常に規約を遵守していたため、アカウントが誤って停止されたのではないかと考えています。"],
+                    ru: ["Я считаю, что эта блокировка могла быть недоразумением или системной ошибкой.", "Я уверен, что не нарушал Условия предоставления услуг, и, скорее всего, это была автоматическая ошибка.", "Я подозреваю, что мой аккаунт был заблокирован по ошибке, так как я всегда соблюдал правила."],
+                    zh: ["我相信这次暂停可能是一个误解或系统错误。", "我确信我没有违反服务条款，这很可能是一个自动错误。", "我怀疑我的帐户是因错误而被暂停的，因为我的使用行为一直合规。"],
+                    ar: ["أعتقد أن هذا التعليق قد يكون سوء فهم أو خطأ في النظام.", "أنا واثق من أنني لم أنتهك شروط الخدمة، ومن المحتمل أن يكون هذا خطأ آليًا.", "أظن أن حسابي قد تم تعليقه عن طريق الخطأ، حيث كان استخدامي دائمًا متوافقًا مع الشروط."]
+                };
+
+                let opening = openings[lang] ? openings[lang][Math.floor(Math.random() * openings[lang].length)] : openings['id'][Math.floor(Math.random() * openings['id'].length)];
+                let reason = reasons[lang] ? reasons[lang][Math.floor(Math.random() * reasons[lang].length)] : reasons['id'][Math.floor(Math.random() * reasons['id'].length)];
+                
+                const smartTexts = {
+                    en: `Dear WhatsApp Support Team,\n\n${opening}, number ${number}, which occurred around ${formattedDate} at ${time}.\n\nMy last activity involved: "${activity}". ${reason}\n\nThis account is very important for my daily communication. I would be grateful if you could investigate this matter and reactivate my account.\n\nThank you for your time and consideration.\n[Your Full Name]`,
+                    id: `Yth. Tim Dukungan WhatsApp,\n\n${opening}, nomor ${number}, yang terjadi sekitar tanggal ${formattedDate} pukul ${time}.\n\nAktivitas terakhir saya adalah: "${activity}". ${reason}\n\nAkun ini sangat penting untuk komunikasi harian saya. Saya akan sangat berterima kasih jika Anda dapat menyelidiki masalah ini dan mengaktifkan kembali akun saya.\n\nTerima kasih atas waktu dan pertimbangan Anda.\n[Nama Lengkap Anda]`,
+                    ko: `WhatsApp 지원팀께,\n\n${opening}, 번호 ${number}, ${formattedDate} ${time}경에 발생했습니다.\n\n제 마지막 활동은 "${activity}"였습니다. ${reason}\n\n이 계정은 저의 일상적인 소통에 매우 중요합니다. 이 문제를 조사하고 제 계정을 다시 활성화해 주시면 감사하겠습니다.\n\n시간을 내어 고려해 주셔서 감사합니다.\n[성함]`,
+                    ja: `WhatsAppサポートチーム様\n\n${opening}、番号${number}、日時は${formattedDate}の${time}頃です。\n\n私の最後の活動は「${activity}」でした。${reason}\n\nこのアカウントは私の日常のコミュニケーションにとって非常に重要です。この問題を調査し、アカウントを再開していただければ幸いです。\n\nお時間を割いてご検討いただき、ありがとうございます。\n[お名前]`,
+                    ru: `Уважаемая служба поддержки WhatsApp,\n\n${opening} номер ${number}, которое произошло примерно ${formattedDate} в ${time}.\n\nМоя последняя активность включала: "${activity}". ${reason}\n\nЭтот аккаунт очень важен для моего ежедневного общения. Я был бы признателен, если бы вы могли расследовать этот вопрос и восстановить мой аккаунт.\n\nСпасибо за ваше время и внимание.\n[Ваше полное имя]`,
+                    zh: `尊敬的WhatsApp支持团队：\n\n${opening}，号码是 ${number}，大约发生在 ${formattedDate} ${time}。\n\n我的最后一次活动涉及：“${activity}”。${reason}\n\n这个帐户对我的日常交流非常重要。如果您能调查此事并重新激活我的帐户，我将不胜感激。\n\n感谢您的时间和考虑。\n[您的全名]`,
+                    ar: `فريق دعم WhatsApp المحترم،\n\n${opening}، رقم ${number}، والذي حدث تقريبًا في ${formattedDate} الساعة ${time}.\n\nكان آخر نشاط لي يتضمن: "${activity}". ${reason}\n\nهذا الحساب مهم جدًا لتواصلاتي اليومية. سأكون ممتنًا لو تفضلتم بالتحقيق في هذا الأمر وإعادة تفعيل حسابي.\n\nشكرًا لكم على وقتكم واهتمامكم.\n[اسمك الكامل]`
+                };
+                initialText = (smartTexts[lang] || smartTexts['id']).trim();
+            }
+
+            const aiAppealEl = document.getElementById('ai-appeal-text');
+            if (aiAppealEl) aiAppealEl.innerText = initialText;
+            
+            const keramatEl = document.getElementById('keramat-appeal-text');
+            if (keramatEl) keramatEl.innerText = texts.keramat;
+
+            const finalEl = document.getElementById('final-appeal-text');
+            if (finalEl) finalEl.innerText = texts.final;
+
+            const formEl = document.getElementById('form-appeal-text');
+            if (formEl) formEl.innerText = texts.form;
+            
+            const subjectEl = document.getElementById('email-subject');
+            if (subjectEl) subjectEl.innerText = texts.subject;
+        }
+
+        function renderTestimonials() {
+            const testimonialsData = [
+                {
+                    name: "Andi S.",
+                    story: "Awalnya panik banget pas nomor buat jualan online tiba-tiba keblokir. Coba pakai teks dari sini, eh 2 hari kemudian akunnya balik lagi. Makasih banyak BandingKita!",
+                    days: 2
+                },
+                {
+                    name: "Rina P.",
+                    story: "Saya pakai metode keramat setelah banding pertama ditolak. Nunggu sekitar seminggu, akhirnya ada balasan dan akun saya diaktifkan kembali. Jangan menyerah!",
+                    days: 7
+                },
+                {
+                    name: "Budi W.",
+                    story: "Gak nyangka secepat ini. Kirim email banding malam, paginya sudah ada notifikasi akun pulih. Teksnya benar-benar profesional dan to the point.",
+                    days: 1
+                }
+            ];
+
+            const testimonialsContainer = document.getElementById('testimonials-container');
+            if(!testimonialsContainer) return;
+            testimonialsContainer.innerHTML = ''; // Clear to prevent duplication
+            testimonialsData.forEach(item => {
+                const testimonialCard = document.createElement('div');
+                testimonialCard.className = 'card p-6 flex flex-col';
+                testimonialCard.innerHTML = `
+                    <p class="text-slate-600 flex-grow">"${item.story}"</p>
+                    <div class="mt-4 pt-4 border-t border-slate-200">
+                        <p class="font-bold text-slate-800">${item.name}</p>
+                        <p class="text-sm text-emerald-600 font-semibold">Akun Kembali dalam ${item.days} Hari</p>
+                    </div>
+                `;
+                testimonialsContainer.appendChild(testimonialCard);
+            });
+        }
+
+        function renderFAQs() {
+            const faqData = [
+                {
+                    question: "Bagaimana cara mengecek status akun saya secara manual?",
+                    answer: "Cara paling akurat adalah meminta teman untuk memeriksa nomor Anda di kontak WhatsApp mereka. Jika foto profil dan status Anda hilang, kemungkinan besar akun masih ditangguhkan. Coba juga login secara berkala (setiap 12-24 jam)."
+                },
+                {
+                    question: "Apa urutan teks banding yang harus saya gunakan?",
+                    answer: "Gunakan secara berurutan. Mulai dari Teks 1 (Banding Awal). Jika ditolak, gunakan Teks 2 (Metode Keramat). Jika masih dibalas bot, gunakan Teks 3. Jika semua email gagal, gunakan Teks 4 (Jalur Alternatif)."
+                },
+                {
+                    question: "Apakah akun saya pasti akan kembali setelah banding?",
+                    answer: "Tidak ada jaminan 100%. Aplikasi ini bertujuan untuk memaksimalkan peluang Anda dengan menyediakan teks banding yang profesional. Keputusan akhir tetap ada di tangan tim WhatsApp."
+                },
+                {
+                    question: "Bagaimana cara melaporkan penipu dengan efektif?",
+                    answer: "Gunakan fitur 'Lapor Penipu', isi semua detailnya, dan yang terpenting, lampirkan bukti screenshot percakapan saat Anda mengirim email laporan. Laporan tanpa bukti kemungkinan besar akan diabaikan."
+                },
+                {
+                    question: "Mengapa akun saya bisa diblokir padahal tidak salah?",
+                    answer: "Terkadang, sistem otomatis WhatsApp dapat salah menandai aktivitas normal sebagai pelanggaran. Ini bisa terjadi karena lonjakan aktivitas, dilaporkan oleh pengguna lain, atau kesalahpahaman sistem. Cek 'Studi Kasus' kami untuk contohnya."
+                }
+            ];
+
+            const faqContainer = document.getElementById('faq-container');
+            if (!faqContainer) return;
+            faqContainer.innerHTML = ''; // Clear existing FAQs to prevent duplication
+            faqData.forEach(item => {
+                const faqItem = document.createElement('div');
+                faqItem.className = 'faq-item border border-slate-200 rounded-lg';
+                faqItem.innerHTML = `
+                    <button class="faq-question w-full text-left p-5 flex justify-between items-center font-semibold text-slate-700">
+                        <span>${item.question}</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transform transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+                    </button>
+                    <div class="faq-answer px-5 pb-5 text-slate-600">
+                        <p>${item.answer}</p>
+                    </div>
+                `;
+                faqContainer.appendChild(faqItem);
+            });
+
+            faqContainer.addEventListener('click', (e) => {
+                const questionButton = e.target.closest('.faq-question');
+                if (questionButton) {
+                    const allAnswers = faqContainer.querySelectorAll('.faq-answer');
+                    const allIcons = faqContainer.querySelectorAll('.faq-question svg');
+
+                    const currentAnswer = questionButton.nextElementSibling;
+                    const currentIcon = questionButton.querySelector('svg');
+
+                    allAnswers.forEach((answer, index) => {
+                        if (answer !== currentAnswer) {
+                            answer.style.maxHeight = '0px';
+                            allIcons[index].style.transform = 'rotate(0deg)';
+                        }
+                    });
+
+                    if (currentAnswer.style.maxHeight && currentAnswer.style.maxHeight !== '0px') {
+                        currentAnswer.style.maxHeight = '0px';
+                        currentIcon.style.transform = 'rotate(0deg)';
+                    } else {
+                        currentAnswer.style.maxHeight = currentAnswer.scrollHeight + 'px';
+                        currentIcon.style.transform = 'rotate(180deg)';
+                    }
+                }
+            });
+        }
+    </script>
+
+</body>
+</html>
+
